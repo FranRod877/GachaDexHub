@@ -1,0 +1,39 @@
+---
+/**
+ * Games directory page — lists all game modules.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GameCard from '../../components/GameCard.astro';
+import { useTranslations, type SupportedLocale } from '../../core/i18n/index.ts';
+import { GAME_REGISTRY } from '../../data/games/registry.ts';
+
+const rawLang = Astro.url.searchParams.get('lang') ?? 'es';
+const lang: SupportedLocale = rawLang === 'en' ? 'en' : 'es';
+const t = useTranslations(lang);
+---
+
+<BaseLayout
+  lang={lang}
+  title={t('nav.games')}
+>
+  <h1 class="text-3xl font-bold text-[var(--color-text-primary)] mb-8">
+    {t('nav.games')}
+  </h1>
+
+  <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 list-none p-0 m-0">
+    {GAME_REGISTRY.map((game) => (
+      <li>
+        <GameCard
+          game={game}
+          lang={lang}
+          labels={{
+            available:      t('games.available'),
+            in_development: t('games.in_development'),
+            planned:        t('games.planned'),
+            browse:         t('games.browse'),
+          }}
+        />
+      </li>
+    ))}
+  </ul>
+</BaseLayout>

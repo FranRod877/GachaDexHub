@@ -1,0 +1,32 @@
+---
+/**
+ * Azur Lane module landing page.
+ * Full module implementation begins in Phase 3 (Azur Lane Module spec).
+ */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { useTranslations, type SupportedLocale } from '../../../core/i18n/index.ts';
+
+const rawLang = Astro.url.searchParams.get('lang') ?? 'es';
+const lang: SupportedLocale = rawLang === 'en' ? 'en' : 'es';
+const t = useTranslations(lang);
+
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout lang={lang} title="Azur Lane">
+  <div class="flex flex-col items-center justify-center gap-6 py-24 text-center">
+    <span class="text-5xl text-[var(--color-accent-purple-light)]" aria-hidden="true">◈</span>
+    <h1 class="text-3xl font-bold text-[var(--color-text-primary)]">Azur Lane</h1>
+    <p class="text-[var(--color-text-secondary)] max-w-md">
+      {lang === 'es'
+        ? 'El módulo de Azur Lane está en desarrollo. Vuelve pronto.'
+        : 'The Azur Lane module is under development. Check back soon.'}
+    </p>
+    <a
+      href={`${base}/games/`}
+      class="text-sm text-[var(--color-accent-blue-light)] hover:underline"
+    >
+      ← {t('nav.games')}
+    </a>
+  </div>
+</BaseLayout>

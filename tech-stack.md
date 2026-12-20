@@ -36,6 +36,7 @@ GachaDexHub/
 ├─ src/
 │  ├─ components/
 │  ├─ core/
+│  │  └─ i18n/          # Localization dictionaries (es, en) and helpers
 │  ├─ data/games/azur-lane/
 │  ├─ layouts/
 │  ├─ modules/azur-lane/

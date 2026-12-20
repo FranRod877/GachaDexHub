@@ -1,5 +1,9 @@
 # Roadmap y tareas
 
+> **Fuente de verdad principal para el seguimiento del proyecto.**
+> Las tareas de cada especificación en `.kiro/specs/*/tasks.md` amplían el detalle de cada fase,
+> pero este archivo es el checklist oficial de progreso. Marcar aquí solo cuando la tarea esté verificada.
+
 ## Fase 0 — Preparación
 - [ ] Crear repositorio GitHub `GachaDexHub`.
 - [ ] Crear proyecto local y abrirlo en Kiro.
@@ -8,22 +12,22 @@
 - [ ] Crear `README` de desarrollo.
 
 ## Fase 1 — Núcleo web
-- [ ] Inicializar Astro + TypeScript.
-- [ ] Configurar Tailwind y tokens de diseño.
-- [ ] Configurar `site` y `base` para GitHub Pages.
-- [ ] Crear layout responsive, header, navegación y footer.
-- [ ] Implementar selector ES/EN.
-- [ ] Crear página inicial con tarjetas de juegos.
-- [ ] Configurar lint, typecheck y build.
-- [ ] Añadir workflow CI.
+- [x] Inicializar Astro + TypeScript.
+- [x] Configurar Tailwind y tokens de diseño.
+- [x] Configurar `site` y `base` para GitHub Pages.
+- [x] Crear layout responsive, header, navegación y footer.
+- [x] Implementar selector ES/EN.
+- [x] Crear página inicial con tarjetas de juegos.
+- [x] Configurar lint, typecheck y build.
+- [x] Añadir workflow CI.
 
 ## Fase 2 — Contratos de datos
-- [ ] Definir schemas Zod para juego, personaje, equipo, build y fuente.
+- [x] Definir schemas Zod para juego, personaje, equipo, build y fuente.
 - [ ] Crear dataset de muestra marcado claramente.
 - [ ] Implementar validador de JSON.
-- [ ] Comprobar IDs únicos y referencias válidas.
-- [ ] Añadir metadatos de versión y fecha de verificación.
-- [ ] Añadir pruebas unitarias de schemas.
+- [x] Comprobar IDs únicos y referencias válidas.
+- [x] Añadir metadatos de versión y fecha de verificación.
+- [x] Añadir pruebas unitarias de schemas.
 
 ## Fase 3 — Módulo Azur Lane
 - [ ] Crear página de catálogo.

@@ -1,0 +1,38 @@
+---
+/**
+ * VerificationBadge — displays the data quality status of a record.
+ * Maps verification states to colour-coded badges.
+ */
+import type { VerificationStatus } from '../schemas/verification.ts';
+
+interface Props {
+  status: VerificationStatus;
+  label: string;
+}
+
+const { status, label } = Astro.props;
+
+const colorMap: Record<VerificationStatus, string> = {
+  verified:     'text-[var(--color-status-verified)] border-[var(--color-status-verified)]',
+  needs_review: 'text-[var(--color-status-needs-review)] border-[var(--color-status-needs-review)]',
+  conflicting:  'text-[var(--color-status-conflicting)] border-[var(--color-status-conflicting)]',
+  unverified:   'text-[var(--color-status-unverified)] border-[var(--color-status-unverified)]',
+  sample:       'text-[var(--color-status-sample)] border-[var(--color-status-sample)]',
+};
+
+const iconMap: Record<VerificationStatus, string> = {
+  verified:     '✓',
+  needs_review: '⚠',
+  conflicting:  '✕',
+  unverified:   '?',
+  sample:       '◈',
+};
+---
+
+<span
+  class={`inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium border rounded-[var(--radius-badge)] ${colorMap[status]}`}
+  title={label}
+>
+  <span aria-hidden="true">{iconMap[status]}</span>
+  {label}
+</span>

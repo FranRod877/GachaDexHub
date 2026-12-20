@@ -1,0 +1,131 @@
+---
+/**
+ * BaseLayout — root HTML shell for all GachaDexHub pages.
+ *
+ * Handles:
+ * - <head> meta, SEO, canonical URL
+ * - Global stylesheet
+ * - Locale detection from localStorage (client-side script)
+ * - Header, main, footer slots
+ */
+import '../styles/global.css';
+import LanguageSwitcher from '../components/LanguageSwitcher.tsx';
+import { useTranslations, DEFAULT_LOCALE, type SupportedLocale } from '../core/i18n/index.ts';
+
+interface Props {
+  title?: string;
+  description?: string;
+  lang?: SupportedLocale;
+}
+
+// Lang is resolved server-side from page props or fallback.
+// Client-side script below reconciles with localStorage preference.
+const { title, description, lang = DEFAULT_LOCALE } = Astro.props;
+const t = useTranslations(lang);
+
+const pageTitle = title ? `${title} — ${t('site.title')}` : t('site.title');
+const pageDesc  = description ?? t('site.description');
+
+const base = import.meta.env.BASE_URL;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://franrod877.github.io');
+---
+
+<!doctype html>
+<html lang={lang} class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDesc} />
+    <link rel="canonical" href={canonicalURL} />
+
+    <!-- Favicon placeholder -->
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+  </head>
+
+  <body class="flex flex-col min-h-screen">
+
+    <!-- HEADER -->
+    <header class="sticky top-0 z-50 border-b border-[var(--color-surface-border)] bg-[var(--color-surface-base)]/90 backdrop-blur-sm">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+
+        <!-- Logo / wordmark -->
+        <a
+          href={`${base}/`}
+          class="flex items-center gap-2 text-[var(--color-text-primary)] font-semibold tracking-tight hover:text-[var(--color-accent-blue-light)] transition-colors"
+          aria-label={t('site.title')}
+        >
+          <span class="text-[var(--color-accent-purple-light)] text-xl" aria-hidden="true">◈</span>
+          <span class="text-sm sm:text-base">{t('site.title')}</span>
+        </a>
+
+        <!-- Main navigation -->
+        <nav aria-label="Main navigation">
+          <ul class="flex items-center gap-1 list-none m-0 p-0">
+            <li>
+              <a
+                href={`${base}/`}
+                class="px-3 py-1.5 text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] rounded transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent-blue-DEFAULT)]"
+              >
+                {t('nav.home')}
+              </a>
+            </li>
+            <li>
+              <a
+                href={`${base}/games/`}
+                class="px-3 py-1.5 text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] rounded transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent-blue-DEFAULT)]"
+              >
+                {t('nav.games')}
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <!-- Language switcher (React island — needs click handler) -->
+        <LanguageSwitcher
+          client:load
+          currentLocale={lang}
+          label={t('common.language_label')}
+        />
+      </div>
+    </header>
+
+    <!-- PAGE CONTENT -->
+    <main id="main-content" class="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+      <slot />
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-[var(--color-surface-border)] mt-auto">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[var(--color-text-muted)]">
+        <p>{t('footer.disclaimer')}</p>
+        <p class="flex items-center gap-1">
+          {t('footer.built_with')}
+          <span aria-hidden="true">·</span>
+          <a
+            href="https://astro.build"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:text-[var(--color-accent-blue-light)] transition-colors"
+          >astro.build</a>
+        </p>
+      </div>
+    </footer>
+
+    <!--
+      Locale reconciliation: on first paint, read localStorage preference
+      and set the html[lang] attribute for client-side consistency.
+      This does NOT re-render server-generated content; it only aligns the
+      HTML lang attribute with the user's stored preference.
+    -->
+    <script>
+      const stored = localStorage.getItem('gdh-locale');
+      const supported = ['es', 'en'];
+      if (stored && supported.includes(stored)) {
+        document.documentElement.setAttribute('lang', stored);
+      }
+    </script>
+
+  </body>
+</html>

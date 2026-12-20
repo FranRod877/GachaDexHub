@@ -1,0 +1,64 @@
+---
+/**
+ * GameCard — displays a game module in the home page grid.
+ * Shared component; never imports Azur Lane-specific data directly.
+ */
+import type { GameModule } from '../schemas/game-module.ts';
+
+interface Props {
+  game: GameModule;
+  lang: string;
+  /** Resolved label strings from i18n */
+  labels: {
+    available: string;
+    in_development: string;
+    planned: string;
+    browse: string;
+  };
+}
+
+const { game, lang, labels } = Astro.props;
+
+const statusLabel: Record<GameModule['status'], string> = {
+  available:      labels.available,
+  in_development: labels.in_development,
+  planned:        labels.planned,
+};
+
+const isAvailable = game.status === 'available' || game.status === 'in_development';
+const href = isAvailable ? `/GachaDexHub/games/${game.routeBase}/` : undefined;
+const name = lang === 'en' ? game.nameEn : game.nameEs;
+const description = lang === 'en' ? game.descriptionEn : game.descriptionEs;
+---
+
+<article
+  class="flex flex-col gap-3 p-5 rounded-[var(--radius-card)] border border-[var(--color-surface-border)] bg-[var(--color-surface-raised)] transition-colors hover:border-[var(--color-accent-purple-DEFAULT)]"
+>
+  <!-- Cover placeholder -->
+  <div class="aspect-video w-full rounded-md bg-[var(--color-surface-overlay)] flex items-center justify-center overflow-hidden">
+    {game.coverImage
+      ? <img src={game.coverImage} alt={name} class="w-full h-full object-cover" loading="lazy" />
+      : <span class="text-[var(--color-text-muted)] text-sm" aria-hidden="true">◈</span>
+    }
+  </div>
+
+  <!-- Info -->
+  <div class="flex flex-col gap-1 flex-1">
+    <h2 class="text-base font-semibold text-[var(--color-text-primary)] leading-tight">{name}</h2>
+    {description && (
+      <p class="text-sm text-[var(--color-text-secondary)] leading-snug">{description}</p>
+    )}
+  </div>
+
+  <!-- Footer -->
+  <div class="flex items-center justify-between gap-2 mt-auto pt-2">
+    <span class="text-xs text-[var(--color-text-muted)]">{statusLabel[game.status]}</span>
+    {href
+      ? <a
+          href={href}
+          class="text-sm font-medium text-[var(--color-accent-blue-light)] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent-blue-DEFAULT)] rounded"
+        >{labels.browse}</a>
+      : <span class="text-xs text-[var(--color-text-disabled)]">{statusLabel[game.status]}</span>
+    }
+  </div>
+</article>

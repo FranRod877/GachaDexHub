@@ -1,0 +1,19 @@
+---
+/**
+ * SampleBanner — prominent warning that visible content is sample/demo data.
+ * Required on any page that shows records with verification status 'sample'.
+ */
+interface Props {
+  message: string;
+}
+const { message } = Astro.props;
+---
+
+<aside
+  role="note"
+  aria-label="Sample data notice"
+  class="flex items-start gap-2 px-4 py-3 rounded-[var(--radius-badge)] border border-[var(--color-status-sample)] bg-[var(--color-surface-overlay)] text-sm text-[var(--color-status-sample)]"
+>
+  <span aria-hidden="true" class="mt-0.5 flex-shrink-0">◈</span>
+  <span>{message}</span>
+</aside>
