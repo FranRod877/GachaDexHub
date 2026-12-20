@@ -25,6 +25,7 @@ export const en = {
     in_development: 'In development',
     planned: 'Coming soon',
     browse: 'Browse',
+    azur_lane_wip: 'The Azur Lane module is under development. The character catalog, equipment, and builds will be available soon.',
   },
   character: {
     rarity: 'Rarity',

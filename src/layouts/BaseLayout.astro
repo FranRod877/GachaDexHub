@@ -2,11 +2,13 @@
 /**
  * BaseLayout — root HTML shell for all GachaDexHub pages.
  *
- * Handles:
- * - <head> meta, SEO, canonical URL
- * - Global stylesheet
- * - Locale detection from localStorage (client-side script)
- * - Header, main, footer slots
+ * Works with Astro's built-in i18n routing:
+ *   - Spanish (default): /GachaDexHub/
+ *   - English:           /GachaDexHub/en/
+ *
+ * The LanguageSwitcher navigates between locale roots.
+ * A small inline script redirects first-time visitors who have an
+ * English preference stored in localStorage to /en/.
  */
 import '../styles/global.css';
 import LanguageSwitcher from '../components/LanguageSwitcher.tsx';
@@ -18,8 +20,6 @@ interface Props {
   lang?: SupportedLocale;
 }
 
-// Lang is resolved server-side from page props or fallback.
-// Client-side script below reconciles with localStorage preference.
 const { title, description, lang = DEFAULT_LOCALE } = Astro.props;
 const t = useTranslations(lang);
 
@@ -28,6 +28,27 @@ const pageDesc  = description ?? t('site.description');
 
 const base = import.meta.env.BASE_URL;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://franrod877.github.io');
+
+// Build the alternate-locale URL for the switcher to navigate to.
+// If we are on the English locale, the other route is the Spanish root.
+// If we are on Spanish (default), the other route adds /en to the base.
+const isEnglish     = lang === 'en';
+// Strip the /en prefix from the current path to get the Spanish equivalent,
+// or add /en to get the English equivalent.
+const currentPath   = Astro.url.pathname; // e.g. /GachaDexHub/en/games/
+const basePath      = base;              // /GachaDexHub
+
+let alternatePath: string;
+if (isEnglish) {
+  // /GachaDexHub/en/games/ → /GachaDexHub/games/
+  alternatePath = currentPath.replace(`${basePath}/en`, basePath) || `${basePath}/`;
+} else {
+  // /GachaDexHub/games/ → /GachaDexHub/en/games/
+  const withoutBase = currentPath.startsWith(basePath)
+    ? currentPath.slice(basePath.length)
+    : currentPath;
+  alternatePath = `${basePath}/en${withoutBase}`;
+}
 ---
 
 <!doctype html>
@@ -39,8 +60,6 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://franrod8
     <title>{pageTitle}</title>
     <meta name="description" content={pageDesc} />
     <link rel="canonical" href={canonicalURL} />
-
-    <!-- Favicon placeholder -->
     <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
   </head>
 
@@ -50,9 +69,9 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://franrod8
     <header class="sticky top-0 z-50 border-b border-[var(--color-surface-border)] bg-[var(--color-surface-base)]/90 backdrop-blur-sm">
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
 
-        <!-- Logo / wordmark -->
+        <!-- Logo / wordmark — always links to the locale root -->
         <a
-          href={`${base}/`}
+          href={isEnglish ? `${base}/en/` : `${base}/`}
           class="flex items-center gap-2 text-[var(--color-text-primary)] font-semibold tracking-tight hover:text-[var(--color-accent-blue-light)] transition-colors"
           aria-label={t('site.title')}
         >
@@ -65,7 +84,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://franrod8
           <ul class="flex items-center gap-1 list-none m-0 p-0">
             <li>
               <a
-                href={`${base}/`}
+                href={isEnglish ? `${base}/en/` : `${base}/`}
                 class="px-3 py-1.5 text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] rounded transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent-blue-DEFAULT)]"
               >
                 {t('nav.home')}
@@ -73,7 +92,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://franrod8
             </li>
             <li>
               <a
-                href={`${base}/games/`}
+                href={isEnglish ? `${base}/en/games/` : `${base}/games/`}
                 class="px-3 py-1.5 text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] rounded transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent-blue-DEFAULT)]"
               >
                 {t('nav.games')}
@@ -82,10 +101,11 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://franrod8
           </ul>
         </nav>
 
-        <!-- Language switcher (React island — needs click handler) -->
+        <!-- Language switcher: navigates to the alternate locale route -->
         <LanguageSwitcher
           client:load
           currentLocale={lang}
+          alternatePath={alternatePath}
           label={t('common.language_label')}
         />
       </div>
@@ -114,17 +134,23 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://franrod8
     </footer>
 
     <!--
-      Locale reconciliation: on first paint, read localStorage preference
-      and set the html[lang] attribute for client-side consistency.
-      This does NOT re-render server-generated content; it only aligns the
-      HTML lang attribute with the user's stored preference.
+      First-visit locale redirect:
+      If the user has 'en' stored in localStorage and lands on a Spanish page
+      (no /en/ in the URL), redirect them to the English equivalent.
+      Uses replace() to avoid polluting browser history.
     -->
     <script>
-      const stored = localStorage.getItem('gdh-locale');
-      const supported = ['es', 'en'];
-      if (stored && supported.includes(stored)) {
-        document.documentElement.setAttribute('lang', stored);
-      }
+      (function () {
+        const stored = localStorage.getItem('gdh-locale');
+        if (stored !== 'en') return;
+        const path = window.location.pathname;
+        const base = '/GachaDexHub';
+        // Already on English route — nothing to do.
+        if (path.startsWith(base + '/en')) return;
+        // Redirect to English equivalent.
+        const withoutBase = path.startsWith(base) ? path.slice(base.length) : path;
+        window.location.replace(base + '/en' + withoutBase);
+      })();
     </script>
 
   </body>

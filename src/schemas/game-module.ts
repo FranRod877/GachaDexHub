@@ -20,8 +20,13 @@ export const GameModuleSchema = z.object({
   /** Short description shown on game cards */
   descriptionEn: z.string().optional(),
   descriptionEs: z.string().optional(),
-  /** Path to cover/thumbnail image under public/ */
+  /** Path to cover/thumbnail image under public/ — only set when rights are verified */
   coverImage: z.string().optional(),
+  /**
+   * CSS color used for the card's visual fallback when no coverImage is available.
+   * Must be a valid CSS color value. Purely presentational; not shown as game data.
+   */
+  accentColor: z.string().optional(),
   status: GameModuleStatusSchema,
   /** Route segment: /games/{routeBase}/ */
   routeBase: z.string().regex(/^[a-z0-9-]+$/),

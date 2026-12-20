@@ -20,6 +20,29 @@ describe('GameModuleSchema', () => {
     expect(result.success).toBe(true);
   });
 
+  it('accepts a module with accentColor', () => {
+    const result = GameModuleSchema.safeParse({
+      id: 'azur-lane',
+      nameEn: 'Azur Lane',
+      nameEs: 'Azur Lane',
+      status: 'in_development',
+      routeBase: 'azur-lane',
+      accentColor: '#38bdf8',
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('accepts a module without accentColor (optional field)', () => {
+    const result = GameModuleSchema.safeParse({
+      id: 'some-game',
+      nameEn: 'Some Game',
+      nameEs: 'Algún juego',
+      status: 'planned',
+      routeBase: 'some-game',
+    });
+    expect(result.success).toBe(true);
+  });
+
   it('rejects an ID with uppercase letters', () => {
     const result = GameModuleSchema.safeParse({
       id: 'Azur_Lane',

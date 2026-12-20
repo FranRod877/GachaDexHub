@@ -13,6 +13,8 @@ export const GAME_REGISTRY: GameModule[] = [
     descriptionEn: 'Naval warfare strategy game featuring anthropomorphic warships.',
     descriptionEs: 'Juego de estrategia naval con personajes basados en barcos de guerra.',
     coverImage: undefined,
+    // Sky-blue accent matching Azur Lane's naval identity
+    accentColor: '#38bdf8',
     status: 'in_development',
     routeBase: 'azur-lane',
   },
@@ -23,6 +25,8 @@ export const GAME_REGISTRY: GameModule[] = [
     descriptionEn: 'Post-apocalyptic third-person shooter RPG.',
     descriptionEs: 'RPG de acción en tercera persona en un mundo post-apocalíptico.',
     coverImage: undefined,
+    // Rose/pink accent matching NIKKE's visual identity
+    accentColor: '#f43f5e',
     status: 'planned',
     routeBase: 'nikke',
   },

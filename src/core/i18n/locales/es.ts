@@ -24,6 +24,7 @@ export const es = {
     in_development: 'En desarrollo',
     planned: 'Próximamente',
     browse: 'Explorar',
+    azur_lane_wip: 'El módulo de Azur Lane está en desarrollo. El catálogo de personajes, equipamiento y builds estará disponible próximamente.',
   },
   character: {
     rarity: 'Rareza',

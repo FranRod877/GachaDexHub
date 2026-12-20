@@ -1,8 +1,12 @@
 /**
  * i18n helpers for GachaDexHub.
  *
+ * With Astro's built-in i18n routing enabled:
+ *   - Spanish (default) is served at the root path: /GachaDexHub/
+ *   - English is served at: /GachaDexHub/en/
+ *
  * Usage in Astro pages:
- *   const t = useTranslations(Astro.currentLocale ?? 'es');
+ *   const t = useTranslations(Astro.currentLocale);
  *   t('nav.home')  // → 'Inicio' or 'Home'
  *
  * Usage in React islands: pass `lang` as a prop from the Astro page.
@@ -21,10 +25,11 @@ const dictionaries: Record<SupportedLocale, Record<string, unknown>> = { en, es 
  * Falls back to Spanish when the key is missing in the requested locale.
  * Falls back to the key string itself if missing in both.
  */
-export function useTranslations(locale: string): (key: string) => string {
-  const lang = SUPPORTED_LOCALES.includes(locale as SupportedLocale)
-    ? (locale as SupportedLocale)
-    : DEFAULT_LOCALE;
+export function useTranslations(locale: string | undefined): (key: string) => string {
+  const lang =
+    locale && SUPPORTED_LOCALES.includes(locale as SupportedLocale)
+      ? (locale as SupportedLocale)
+      : DEFAULT_LOCALE;
 
   const dict = dictionaries[lang] as Record<string, unknown>;
   const fallbackDict = dictionaries[DEFAULT_LOCALE] as Record<string, unknown>;
